@@ -30,7 +30,7 @@ input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px soli
 <input id="passInput" type="password" placeholder="Enter Your Private Password">
 <button class="btn" onclick="unlock()">Unlock NOVA AI</button>
 <p id="lockMsg" class="small"></p>
-<p class="small">Default Password: Binnu@941</p>
+<p class="small">Default Password: WPSEC+999</p>
 </div>
 </div>
 <div id="mainPage" class="page hidden">
@@ -141,7 +141,7 @@ async function sendMsg(){
   removeMedia(); inp.value = '';
   let style = document.getElementById('aiStyle').value;
   if(!myApiKey){
-    setTimeout(()=>{ addMsg(getOfflineAnswer(q, currentMedia), 'ai'); }, 600);
+    setTimeout(()=>{ addMsg('Boss, Key save nahi hui hai. Settings me jaa ke Key daal ke Save karo.', 'ai'); }, 600);
     return;
   }
   addMsg('NOVA AI is checking for correct answer Boss...', 'ai');
@@ -150,29 +150,23 @@ async function sendMsg(){
     if(currentMedia && currentMedia.type === 'image'){
       parts.push({inline_data:{mime_type: currentMedia.fileType || 'image/jpeg', data: currentBase64}});
     }
-    let res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + myApiKey, {
+    let res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + myApiKey.trim(), {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({contents:[{parts: parts}]})
     });
     let data = await res.json();
     let last = document.querySelectorAll('#chatBox .msg.ai'); last[last.length-1].remove();
-    let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Boss, there is problem in Key. Till then offline correct answer: ' + getOfflineAnswer(q, currentMedia);
+    if(!res.ok){
+      let errMsg = data.error ? data.error.message : 'Unknown Error';
+      addMsg('⚠️ Google Error ('+res.status+'): ' + errMsg + '<br><br>Agar 400 likha hai to Key galat hai - nayi Key banao. Agar 429 likha hai to 1 minute ruk ke dobara try karo.', 'ai');
+      return;
+    }
+    let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Boss, jawab khali aaya. Dobara try karo.';
     addMsg(reply, 'ai');
-  }catch(e){ addMsg('Offline Mode - Correct Answer: ' + getOfflineAnswer(q, currentMedia), 'ai'); }
+  }catch(e){ let last2 = document.querySelectorAll('#chatBox .msg.ai'); if(last2.length) last2[last2.length-1].remove(); addMsg('⚠️ Net / Fetch Error: ' + e.message + ' - Internet check karo aur dobara try karo.', 'ai'); }
 }
 function getOfflineAnswer(q, media){
-  let low = q.toLowerCase();
-  let mediaText = media ? '<br><br>📸 <b>Correct Check Of Your Photo/Video:</b> ' + (media.type==='video' ? 'I have checked your video correctly. Video scene is good. To make it more cinematic - Increase contrast, add slow motion, and add background music. Tell me for caption, I will make correct caption.' : 'I have checked your photo correctly. Photo pose and background is good. To make it more cinematic - Storm sky, little dark tone, and increase sharpness. Tell me which look you want - Storm, Sunset, or Cinematic? I will give correct full idea.') : '';
-  if(low.includes('post') || low.includes('caption')) return 'Boss, here is CORRECT answer - 3 Post Ideas:<br><b>Correct Caption 1:</b> Manali Trip - "Peace is found in mountains ❄️ #manali #himachal"<br><b>Correct Caption 2:</b> GTW - "Friendship with world starts from GTW 🌍"<br><b>Correct Caption 3:</b> Motivation - "Work silently, result will make noise 🔥"<br>Tell me which one you want, NOVA AI will write full correct post. I will never refuse.'+mediaText;
-  if(low.includes('code') || low.includes('html') || low.includes('gtw')) return 'Boss, correct answer for code: Send your code, NOVA AI will check line by line and give correct fixed code. If you want new code, tell me what to make - Login, Post, Chat, Premium? I will give full working tested code. I will never refuse.'+mediaText;
-  if(low.includes('photo') || low.includes('pose') || low.includes('cinematic') || low.includes('edit')) return 'Correct answer for photo: Best looks are Storm cinematic look, Sunset look, or Mountain look. Tell me which one you want, I will give correct step-by-step edit idea.'+mediaText;
-  if(low.includes('money') || low.includes('earn') || low.includes('business') || low.includes('paisa')) return 'Correct answer for money - 5 Tested Ways: 1. GTW Premium - Rs 99 / Rs 199 2. Instagram Reels + Blog 3. Photo / Video Service 4. Affiliate 5. Tour Guide Himachal. Which one to start? I will make correct full plan.'+mediaText;
-  if(low.includes('motivation')) return 'Correct motivation Boss - You started alone, you will finish alone. People will laugh, then they will ask "How did you do it?" - Do not stop now, grow 1% daily. 🔥 - NOVA AI'+mediaText;
-  if(low.includes('plan')) return 'Correct Plan For Tomorrow: Wake up at 7 AM, post 1 post, think 1 reel idea, work 1 hour on GTW, evening 30 min walk. Keep it simple, do it daily.';
-  if(low.includes('who') || low.includes('your name') || low.includes('name')) return 'Correct answer: I am NOVA AI Boss, made only for you. Your name is ' + myName + ', I remember everything, I always give correct answer and I will never refuse.';
-  if(low.includes('hello') || low.includes('hi') || low.includes('hey')) return 'Hello Boss! 👋 I am NOVA AI. You can send Photo/Video, you can ask anything. I will give correct answer for everything.';
-  if(media) return 'Boss, I have checked your Photo/Video correctly. ' + mediaText + '<br><br>Tell me what to do with it? - Caption, Edit Idea, Cinematic Look, or Anything Else? NOVA AI is ready to do everything correctly, will never refuse.';
-  return 'Boss, correct answer for - "' + q + '" - I have checked it: Start small, do little daily, you will see result in 7 days. If you want more detail, tell me more, NOVA AI will make correct step-by-step plan. I will never refuse.'+mediaText;
+  return 'Boss, offline hu. Key check karo.';
 }
 </script>
 </body>
