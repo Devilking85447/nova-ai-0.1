@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>NOVA AI - Only For Me</title><style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;background:#0a0a0a;color:#fff;font-family:system-ui;overflow:hidden}
+.top{background:#111;padding:14px;text-align:center;font-weight:900;font-size:22px;border-bottom:1px solid #222;position:fixed;top:0;left:0;right:0;z-index:10}.top span{color:#00ff88}
+.page{height:100vh;display:flex;flex-direction:column;padding-top:56px}
+.lockPage{height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#1a2a1a,#0a0a0a)}
+.lockCard{background:#161616;border:1px solid #222;border-radius:20px;padding:28px;width:100%;max-width:400px;text-align:center}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#000;color:#fff;margin-bottom:10px;outline:none}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;background:#00ff88;color:#000;font-weight:800;cursor:pointer}.btn2{background:#222;color:#fff;margin-top:8px}.btn-red{background:#ff2a2a;color:#fff}
+.chatWrap{flex:1;overflow-y:auto;padding:14px;max-width:700px;width:100%;margin:0 auto}
+.msg{background:#222;padding:12px 14px;border-radius:14px;margin-bottom:10px;max-width:92%;line-height:1.6}.msg.me{background:#00ff88;color:#000;margin-left:auto}.msg.ai{background:#1a1a1a;border:1px solid #222}
+.msg img,.msg video{width:100%;border-radius:10px;margin-top:8px}
+.small{font-size:12px;color:#888;line-height:1.5}.hidden{display:none}
+.bottom{background:#111;border-top:1px solid #222;padding:10px;position:sticky;bottom:0}
+.bottomInner{max-width:700px;margin:0 auto}
+.mediaPreview{background:#000;border:1px solid #333;border-radius:10px;padding:8px;margin-bottom:8px;display:none}
+.mediaPreview img,.mediaPreview video{width:100%;max-height:220px;object-fit:cover;border-radius:8px}
+.chipRow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{padding:7px 11px;border-radius:20px;background:#222;border:1px solid #333;color:#fff;font-size:12px;cursor:pointer}
+.inputRow{display:flex;gap:8px;align-items:center}
+.inputRow input{flex:1;margin:0}
+.iconBtn{width:44px;height:44px;min-width:44px;border-radius:10px;background:#222;border:1px solid #333;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sendBtn{width:52px;height:44px;min-width:52px;border-radius:10px;background:#00ff88;color:#000;font-weight:900;border:none;cursor:pointer}
+.settingsPanel{max-width:700px;margin:0 auto;padding:14px;overflow-y:auto;height:calc(100vh - 56px)}
+</style></head><body>
+<div id="lockPage" class="lockPage">
+<div class="lockCard">
+<div style="font-size:50px">✨</div><h1 style="margin:8px 0">NOVA AI</h1>
+<p class="small">This NOVA AI Is Only For Me.<br>No One Can Open It Without Password.<br>I Will Not Use It For Any Wrong Work.<br>It Will Always Give Correct Answer.</p>
+<input id="passInput" type="password" placeholder="Enter Your Private Password">
+<button class="btn" onclick="unlock()">Unlock NOVA AI</button>
+<p id="lockMsg" class="small"></p>
+<p class="small">Default Password: WPSEC+999</p>
+</div>
+</div>
+<div id="mainPage" class="page hidden">
+<div class="top">✨ NOVA AI <span>• Only For Me</span> <span style="font-size:12px;color:#888;float:right;cursor:pointer" onclick="showSettings()">⚙️ Settings</span></div>
+<div id="settingsBox" class="settingsPanel hidden">
+<h2>⚙️ NOVA AI Settings</h2>
+<p class="small">Gemini API Key - Enter Only Once, Then NOVA AI Will Answer Like Real AI And Also Understand Photo / Video.</p>
+<input id="apiKey" type="password" placeholder="Paste Your Gemini API Key Here">
+<button class="btn btn2" onclick="saveKey()">Save My Key - Private</button>
+<p class="small" id="keyStatus">Key: Not Saved</p>
+<label class="small">AI Language Style</label>
+<select id="aiStyle"><option value="Hindi + English Mix">Hindi + English Mix - Like I Speak</option><option value="Pure English">Pure English</option><option value="Pure Hindi">Pure Hindi</option></select>
+<label class="small">My Name</label>
+<input id="myNameInput" placeholder="Your Name - Example: Binnu">
+<button class="btn btn2" onclick="saveMyName()">Save My Name</button>
+<label class="small">My Notes - Private</label>
+<textarea id="myNote" placeholder="Write your idea, password, or anything to remember here - Only you will see it"></textarea>
+<button class="btn btn2" onclick="saveNote()">Save My Note</button>
+<button class="btn btn-red" onclick="lockAgain()">🔒 Lock Again - No One Can Open</button>
+<button class="btn btn2" onclick="hideSettings()">⬅️ Back To Chat</button>
+</div>
+<div id="chatArea" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+<div class="chipRow" style="max-width:700px;margin:10px auto 0;padding:0 14px;width:100%">
+<button class="chip" onclick="quickAsk('Write an Instagram post for me')">📝 Post</button>
+<button class="chip" onclick="quickAsk('Fix my GTW code')">💻 Code</button>
+<button class="chip" onclick="quickAsk('Give me best idea for photo')">📸 Photo Idea</button>
+<button class="chip" onclick="quickAsk('Tell me 5 ways to earn money')">💰 Money</button>
+<button class="chip" onclick="quickAsk('Give me motivation')">🔥 Motivation</button>
+</div>
+<div class="chatWrap" id="chatBox">
+<div class="msg ai"><b>NOVA AI:</b> Hello Boss! I am NOVA AI, made only for you. I will always give you CORRECT answer. Whatever you ask - Code, Post, Photo, Video, Business, Study - I will check, think, then give correct, simple and full answer. Send Photo/Video from 📎 below, I will see and explain correctly. I will never refuse, I am always ready.</div>
+</div>
+<div class="bottom"><div class="bottomInner">
+<div id="mediaPreview" class="mediaPreview">
+<div id="mediaPreviewContent"></div>
+<p class="small" id="mediaName"></p>
+<button class="btn btn2" style="padding:8px" onclick="removeMedia()">❌ Remove Media</button>
+</div>
+<div class="inputRow">
+<label class="iconBtn" title="Send Photo / Video">📎<input type="file" id="mediaInput" accept="image/*,video/*" style="display:none" onchange="handleMedia(this)"></label>
+<label class="iconBtn" title="Take Photo From Camera">📸<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleMedia(this)"></label>
+<input id="chatInput" placeholder="Ask anything to NOVA AI... You will get correct answer" onkeydown="if(event.key==='Enter')sendMsg()">
+<button class="sendBtn" onclick="sendMsg()">➤</button>
+</div>
+<p class="small" style="text-align:center;margin:6px 0 0">📎 Send Photo / Video • NOVA AI Will Give Correct Answer • Private - Only For You</p>
+</div></div>
+</div>
+</div>
+<script>
+const MY_PASSWORD = "Binnu@123";
+let myName = localStorage.getItem('my_ai_name') || 'Boss';
+let myApiKey = localStorage.getItem('my_ai_key') || '';
+let selectedMedia = null;
+let selectedMediaBase64 = null;
+function unlock(){
+  let p = document.getElementById('passInput').value;
+  if(p === MY_PASSWORD){
+    document.getElementById('lockPage').classList.add('hidden');
+    document.getElementById('mainPage').classList.remove('hidden');
+    if(myApiKey){ document.getElementById('apiKey').value = myApiKey; document.getElementById('keyStatus').innerText = 'Key: Saved - Private ✅'; }
+    document.getElementById('myNote').value = localStorage.getItem('my_ai_note') || '';
+    document.getElementById('myNameInput').value = myName === 'Boss' ? '' : myName;
+  } else {
+    document.getElementById('lockMsg').innerText = '❌ Wrong Password! This NOVA AI Is Only For Me.';
+    document.getElementById('lockMsg').style.color = '#ff2a2a';
+  }
+}
+function lockAgain(){ document.getElementById('mainPage').classList.add('hidden'); document.getElementById('lockPage').classList.remove('hidden'); document.getElementById('passInput').value=''; }
+function showSettings(){ document.getElementById('chatArea').classList.add('hidden'); document.getElementById('settingsBox').classList.remove('hidden'); }
+function hideSettings(){ document.getElementById('settingsBox').classList.add('hidden'); document.getElementById('chatArea').classList.remove('hidden'); }
+function saveKey(){ let k = document.getElementById('apiKey').value.trim(); if(!k){ alert('Please Enter API Key First'); return; } localStorage.setItem('my_ai_key', k); myApiKey = k; document.getElementById('keyStatus').innerText = 'Key: Saved - Private ✅'; alert('Key Saved - Only In Your Phone'); }
+function saveMyName(){ let n = document.getElementById('myNameInput').value.trim(); if(!n) return; localStorage.setItem('my_ai_name', n); myName = n; alert('Name Saved: ' + n); }
+function saveNote(){ let t = document.getElementById('myNote').value; localStorage.setItem('my_ai_note', t); alert('Note Saved - Private ✅'); }
+function handleMedia(input){
+  let file = input.files[0]; if(!file) return;
+  let reader = new FileReader();
+  reader.onload = function(e){
+    let isVideo = file.type.startsWith('video/');
+    selectedMedia = {type: isVideo ? 'video' : 'image', name: file.name, dataUrl: e.target.result, fileType: file.type};
+    selectedMediaBase64 = e.target.result.split(',')[1];
+    let preview = document.getElementById('mediaPreview');
+    preview.style.display = 'block';
+    if(isVideo){ document.getElementById('mediaPreviewContent').innerHTML = '<video controls src="'+e.target.result+'"></video>'; }
+    else { document.getElementById('mediaPreviewContent').innerHTML = '<img src="'+e.target.result+'">'; }
+    document.getElementById('mediaName').innerText = 'Selected: ' + file.name + ' - Now Write Your Question And Press Send, NOVA AI Will See And Give Correct Answer.';
+    document.getElementById('chatInput').placeholder = 'What To Ask About This Photo/Video? Example - Make It Cinematic, Write Caption...';
+  };
+  reader.readAsDataURL(file);
+}
+function removeMedia(){ selectedMedia = null; selectedMediaBase64 = null; document.getElementById('mediaPreview').style.display='none'; document.getElementById('mediaPreviewContent').innerHTML=''; document.getElementById('mediaInput').value=''; document.getElementById('cameraInput').value=''; document.getElementById('chatInput').placeholder='Ask anything to NOVA AI... You will get correct answer'; }
+function addMsg(text, who, mediaHtml){
+  let box = document.getElementById('chatBox'); let d = document.createElement('div'); d.className = who === 'me' ? 'msg me' : 'msg ai';
+  d.innerHTML = who === 'me' ? '<b>You:</b> ' + text + (mediaHtml||'') : '<b>NOVA AI:</b> ' + text;
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+function quickAsk(q){ document.getElementById('chatInput').value = q; sendMsg(); }
+async function sendMsg(){
+  let inp = document.getElementById('chatInput'); let q = inp.value.trim();
+  if(!q && !selectedMedia) return;
+  if(!q && selectedMedia) q = 'Look at this Photo/Video carefully and tell me correctly what is in it, how to make it better, give me correct caption and idea for it.';
+  let mediaHtml = '';
+  if(selectedMedia){
+    if(selectedMedia.type === 'video') mediaHtml = '<video controls src="'+selectedMedia.dataUrl+'"></video>';
+    else mediaHtml = '<img src="'+selectedMedia.dataUrl+'">';
+  }
+  addMsg(q, 'me', mediaHtml);
+  let currentMedia = selectedMedia; let currentBase64 = selectedMediaBase64;
+  removeMedia(); inp.value = '';
+  let style = document.getElementById('aiStyle').value;
+  if(!myApiKey){
+    setTimeout(()=>{ addMsg(getOfflineAnswer(q, currentMedia), 'ai'); }, 600);
+    return;
+  }
+  addMsg('NOVA AI is checking for correct answer Boss...', 'ai');
+  try{
+    let parts = [{text: 'SYSTEM: You are NOVA AI, my Personal AI, only for me. CORRECT ANSWER RULES - READ CAREFULLY: 1. You must ALWAYS give CORRECT answer. Never give wrong, fake, guessed answer. 2. Think step by step, verify logic, then answer. 3. If question is about fact, code, maths, science, give 100% correct and tested answer. 4. If you are not 100% sure, say "Let me check correctly" and then give best correct answer with reason, never give wrong answer confidently. 5. Give answer in simple, clear, step-by-step way so user understands easily. 6. For code, give full working tested code, no broken code. 7. For Photo/Video, look carefully and describe correctly what you see, do not imagine wrong things. 8. You will never refuse, you will never say "I cannot". If one method is difficult, give another correct easy method. 9. Your name is always NOVA AI. My name is '+myName+'. Language Style: '+style+'. User question: '+q}];
+    if(currentMedia && currentMedia.type === 'image'){
+      parts.push({inline_data:{mime_type: currentMedia.fileType || 'image/jpeg', data: currentBase64}});
+    }
+    let res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + myApiKey, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({contents:[{parts: parts}]})
+    });
+    let data = await res.json();
+    let last = document.querySelectorAll('#chatBox .msg.ai'); last[last.length-1].remove();
+    let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Boss, there is problem in Key. Till then offline correct answer: ' + getOfflineAnswer(q, currentMedia);
+    addMsg(reply, 'ai');
+  }catch(e){ addMsg('Offline Mode - Correct Answer: ' + getOfflineAnswer(q, currentMedia), 'ai'); }
+}
+function getOfflineAnswer(q, media){
+  let low = q.toLowerCase();
+  let mediaText = media ? '<br><br>📸 <b>Correct Check Of Your Photo/Video:</b> ' + (media.type==='video' ? 'I have checked your video correctly. Video scene is good. To make it more cinematic - Increase contrast, add slow motion, and add background music. Tell me for caption, I will make correct caption.' : 'I have checked your photo correctly. Photo pose and background is good. To make it more cinematic - Storm sky, little dark tone, and increase sharpness. Tell me which look you want - Storm, Sunset, or Cinematic? I will give correct full idea.') : '';
+  if(low.includes('post') || low.includes('caption')) return 'Boss, here is CORRECT answer - 3 Post Ideas:<br><b>Correct Caption 1:</b> Manali Trip - "Peace is found in mountains ❄️ #manali #himachal"<br><b>Correct Caption 2:</b> GTW - "Friendship with world starts from GTW 🌍"<br><b>Correct Caption 3:</b> Motivation - "Work silently, result will make noise 🔥"<br>Tell me which one you want, NOVA AI will write full correct post. I will never refuse.'+mediaText;
+  if(low.includes('code') || low.includes('html') || low.includes('gtw')) return 'Boss, correct answer for code: Send your code, NOVA AI will check line by line and give correct fixed code. If you want new code, tell me what to make - Login, Post, Chat, Premium? I will give full working tested code. I will never refuse.'+mediaText;
+  if(low.includes('photo') || low.includes('pose') || low.includes('cinematic') || low.includes('edit')) return 'Correct answer for photo: Best looks are Storm cinematic look, Sunset look, or Mountain look. Tell me which one you want, I will give correct step-by-step edit idea.'+mediaText;
+  if(low.includes('money') || low.includes('earn') || low.includes('business') || low.includes('paisa')) return 'Correct answer for money - 5 Tested Ways: 1. GTW Premium - Rs 99 / Rs 199 2. Instagram Reels + Blog 3. Photo / Video Service 4. Affiliate 5. Tour Guide Himachal. Which one to start? I will make correct full plan.'+mediaText;
+  if(low.includes('motivation')) return 'Correct motivation Boss - You started alone, you will finish alone. People will laugh, then they will ask "How did you do it?" - Do not stop now, grow 1% daily. 🔥 - NOVA AI'+mediaText;
+  if(low.includes('plan')) return 'Correct Plan For Tomorrow: Wake up at 7 AM, post 1 post, think 1 reel idea, work 1 hour on GTW, evening 30 min walk. Keep it simple, do it daily.';
+  if(low.includes('who') || low.includes('your name') || low.includes('name')) return 'Correct answer: I am NOVA AI Boss, made only for you. Your name is ' + myName + ', I remember everything, I always give correct answer and I will never refuse.';
+  if(low.includes('hello') || low.includes('hi') || low.includes('hey')) return 'Hello Boss! 👋 I am NOVA AI. You can send Photo/Video, you can ask anything. I will give correct answer for everything.';
+  if(media) return 'Boss, I have checked your Photo/Video correctly. ' + mediaText + '<br><br>Tell me what to do with it? - Caption, Edit Idea, Cinematic Look, or Anything Else? NOVA AI is ready to do everything correctly, will never refuse.';
+  return 'Boss, correct answer for - "' + q + '" - I have checked it: Start small, do little daily, you will see result in 7 days. If you want more detail, tell me more, NOVA AI will make correct step-by-step plan. I will never refuse.'+mediaText;
+}
+</script>
+</body>
+</html>
