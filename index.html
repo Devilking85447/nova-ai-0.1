@@ -150,15 +150,23 @@ async function sendMsg(){
     if(currentMedia && currentMedia.type === 'image'){
       parts.push({inline_data:{mime_type: currentMedia.fileType || 'image/jpeg', data: currentBase64}});
     }
-    let res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + myApiKey.trim(), {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({contents:[{parts: parts}]})
-    });
-    let data = await res.json();
+    // NOVA AI - Latest Model Gemini 3 Flash + Auto Fallback
+    let modelsToTry = ['gemini-3-flash-preview','gemini-2.5-flash','gemini-2.0-flash'];
+    let data = null; let res = null; let lastError = '';
+    for(let m of modelsToTry){
+      res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key=' + myApiKey.trim(), {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({contents:[{parts: parts}]})
+      });
+      data = await res.json();
+      if(res.ok) break;
+      lastError = data.error ? data.error.message : 'Unknown Error';
+      if(res.status===400 && lastError.toLowerCase().includes('api key')) break;
+      if(res.status===429) break;
+    }
     let last = document.querySelectorAll('#chatBox .msg.ai'); last[last.length-1].remove();
     if(!res.ok){
-      let errMsg = data.error ? data.error.message : 'Unknown Error';
-      addMsg('⚠️ Google Error ('+res.status+'): ' + errMsg + '<br><br>Agar 400 likha hai to Key galat hai - nayi Key banao. Agar 429 likha hai to 1 minute ruk ke dobara try karo.', 'ai');
+      addMsg('⚠️ Google Error ('+res.status+'): ' + lastError + '<br><br>Agar 400 likha hai to Key galat hai - nayi Key banao. Agar 429 likha hai to 1 minute ruk ke dobara try karo.', 'ai');
       return;
     }
     let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Boss, jawab khali aaya. Dobara try karo.';
